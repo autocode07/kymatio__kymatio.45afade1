@@ -19,6 +19,10 @@ class ScatteringBase():
 
         # Either the user entered a string, in which case we load the corresponding backend.
         if isinstance(self.backend, str):
+            if not self.backend.name.startswith(self.frontend_name):
+                raise ImportError('The backend ' + self.backend.name + ' is not supported by the frontend ' +
+                                   self.frontend_name + '.')
+        else:
             if self.backend.startswith(self.frontend_name):
                 try:
                     self.backend = importlib.import_module(import_string + self.backend + "_backend", 'backend').backend
@@ -26,11 +30,6 @@ class ScatteringBase():
                     raise ImportError('Backend ' + self.backend + ' not found!')
             else:
                 raise ImportError('The backend ' + self.backend + ' can not be called from the frontend ' +
-                                   self.frontend_name + '.')
-        # Either the user passed a backend object, in which case we perform a compatibility check.
-        else:
-            if not self.backend.name.startswith(self.frontend_name):
-                raise ImportError('The backend ' + self.backend.name + ' is not supported by the frontend ' +
                                    self.frontend_name + '.')
 
     def create_filters(self):
